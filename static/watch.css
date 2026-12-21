@@ -1,0 +1,67 @@
+* { box-sizing:border-box }
+body { margin:0; background:#008080; font:clamp(14px,1vw,17px)/1.45 Tahoma,Verdana,"Segoe UI",sans-serif }
+main { display:grid; grid-template-columns:minmax(0,1fr) 26%; align-items:start; gap:20px; max-width:1720px; margin:auto; padding:20px 16px }
+.status { display:block; max-width:1380px }
+section,aside,button,nav a,th {
+  background:silver; border:2px solid; border-color:white black black white;
+  box-shadow:inset -1px -1px gray,inset 1px 1px #dfdfdf; padding:3px
+}
+section,aside { min-width:0; overflow-wrap:anywhere }
+header,nav,form,footer,.facts { display:flex; align-items:center; gap:6px; flex-wrap:wrap }
+header { background:navy; color:white; padding:3px 6px }
+img { width:1.25em; height:1.25em; image-rendering:pixelated; vertical-align:middle }
+h1,aside h2 { margin:0; font-size:1em }
+a { color:navy }
+nav,form { padding:7px 3px }
+form { padding-top:1px; gap:10px }
+nav a,button { padding:5px 12px; text-align:center; font:inherit; color:black; text-decoration:none; cursor:pointer }
+nav a[aria-current],button:active,nav a:active { border-color:black white white black; background:#dfdfdf; box-shadow:inset 1px 1px gray; font-weight:bold }
+:focus-visible { outline:2px dashed navy; outline-offset:1px }
+label { min-width:0 }
+.paper,input,select { background:white; border:2px solid; border-color:gray white white gray; box-shadow:inset 1px 1px black }
+input,select { font:inherit; padding:4px; max-width:100% }
+.paper { padding:1px }
+.guide { margin-top:4px; padding:1em }
+dl { display:grid; grid-template-columns:auto 1fr; gap:.55em .75em }
+dt { font-weight:bold; color:navy }
+dd { margin:0 }
+article,.empty { padding:1.1em 1.4em }
+article+article { border-top:1px solid gray }
+article h2 { font-size:1.2em; margin:0 0 .2em }
+h3 { font-size:1.08em; margin:.45em 0 }
+p { margin:.65em 0 }
+p:first-child { margin-top:0 }
+p:last-child { margin-bottom:0 }
+.facts { gap:.3em 1.25em; font-size:.95em }
+.today article { font-size:clamp(16px,1.23vw,22px) }
+.today article h2 { font-size:1.6em }
+.today .facts { border-block:1px solid silver; padding:.5em 0 }
+.discussion { background:#ffffe1; margin:1em -1.4em -1.1em; padding:.6em 1.4em; border-top:1px solid gray }
+ol { margin:.4em 0; padding-left:1.6em }
+footer { margin-top:3px; gap:3px; font-size:.9em }
+footer>* { padding:2px 7px; border:1px solid; border-color:gray white white gray }
+footer span:last-of-type { flex:auto }
+table { width:100%; border-spacing:0; font-variant-numeric:tabular-nums }
+th,td { padding:.55em; text-align:left }
+th { font-weight:400; border-width:1px; box-shadow:none }
+td img { width:2em; height:2em; margin-right:.55em }
+.Down,.Slow { padding:2px 6px; font-weight:bold }
+.Down { color:white; background:#900 }
+.Slow { background:#ffe385 }
+@media(max-width:1000px) {
+  main { grid-template-columns:100% }
+}
+@media(max-width:820px) {
+  thead { display:none }
+  tr { display:grid; grid-template-columns:1fr auto; padding:.5em; border-bottom:1px solid silver }
+  td { display:block; padding:.25em }
+  td[data-label] { grid-column:1/-1; display:flex; justify-content:space-between; gap:.5em }
+  td[data-label]::before { content:attr(data-label) }
+}
+@media(max-width:620px) {
+  main { padding:6px; gap:10px }
+  nav { display:grid; grid-template-columns:repeat(2,1fr) }
+  nav a { padding:5px 2px }
+  article { padding:.8em }
+  .discussion { margin:1em -.8em -.8em; padding:.6em .8em }
+}

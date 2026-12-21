@@ -1,0 +1,18 @@
+services:
+  watch:
+    build: .
+    container_name: cit-watch
+    restart: unless-stopped
+    networks: [cit]
+    # ports: ["127.0.0.1:8000:8000"]
+    environment:
+      BASE_DOMAIN: ${BASE_DOMAIN:-}
+      NVD_API_KEY: ${NVD_API_KEY:-}
+    volumes:
+      - watch-data:/data
+      - ${SERVICES_FILE:-./services.json}:/app/services.json:ro
+volumes:
+  watch-data:
+networks:
+  cit:
+    external: true

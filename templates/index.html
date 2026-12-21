@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+{% if kind=='status' or not updated %}<meta http-equiv="refresh" content="{{ 5 if (kind=='status' and rows and not rows[0].ts) else 60 }}">{% endif %}
+<title>{{ tabs[kind] }} – CIT Watch</title>
+<link rel="stylesheet" href="/static/watch.css">
+<link rel="icon" href="/static/shield.svg">
+{% for key in ['today','kev'] %}<link rel="alternate" type="application/rss+xml" title="{{ tabs[key] }}" href="/feed/{{ key }}.xml">{% endfor %}
+</head>
+<body>
+{% macro icon(name) %}<img src="/static/{{ name }}.svg" alt="">{% endmacro %}
+{% macro select(label,key,options) %}
+<label>{{ label }} <select name="{{ key }}">
+{% for value,text in options %}<option value="{{ value }}" {% if args.get(key)==value %}selected{% endif %}>{{ text }}</option>{% endfor %}
+</select></label>
+{% endmacro %}
+{% macro probability(r) %}{{ '%.3f%%'|format(100*r.epss) if r.epss!=none else 'Unavailable' }}{% endmacro %}
+<main class="{{ kind }}">
+<section>
+<header>{{ icon('shield') }}<h1>CIT Watch</h1></header>
+<nav>{% for key,label in tabs.items() %}<a href="/?view={{ key }}" {% if kind==key %}aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}</nav>
+{% if kind in ['kev','week'] %}
+<form>
+<input type="hidden" name="view" value="{{ kind }}">
+{% if kind=='kev' %}
+<label>Vendor <select name="vendor"><option value="">All vendors</option>
+{% for v in vendors %}<option {% if args.get('vendor')==v %}selected{% endif %}>{{ v }}</option>{% endfor %}</select></label>
+{{ select('Ransomware use','ransomware',[('','All'),('Known','Known'),('Unknown','Unknown')]) }}
+{% else %}
+<label>Search <input name="q" type="search" value="{{ args.get('q','') }}" placeholder="CVE ID or description"></label>
+{{ select('Sort by','sort',[('','Newest first'),('-score','CVSS highest'),('score','CVSS lowest'),('-epss','EPSS highest'),('epss','EPSS lowest')]) }}
+{% endif %}
+<button>Apply</button><a href="/?view={{ kind }}">Clear</a>
+</form>
+{% endif %}
+<div class="paper">
+{% if kind=='status' %}
+<table>
+<thead><tr>{% for title in ['Service','State','Response','Uptime · 24 h','Uptime · 7 d','Last change'] %}<th>{{ title }}</th>{% endfor %}</tr></thead>
+<tbody>
+{% for r in rows %}
+<tr><td>{{ icon(r.icon) }}<strong>{{ r.name }}</strong></td><td><span class="{{ r.state }}">{{ r.state }}</span></td>
+<td data-label="Response">{{ r.ms ~ ' ms' if r.ts else '—' }}</td>
+{% for percent in [r.uptime_24h,r.uptime_7d] %}<td data-label="Uptime · {{ '24 h' if loop.first else '7 d' }}">{{ '%.2f%%'|format(percent) if percent!=none else '—' }}</td>{% endfor %}
+<td data-label="Last change">{{ r.changed|local if r.ts else '—' }}</td></tr>
+{% endfor %}
+</tbody></table>
+{% else %}
+{% for r in rows %}
+<article>
+<h2><a href="https://nvd.nist.gov/vuln/detail/{{ r.id }}">{{ r.id }}</a></h2>
+{% if kind!='week' %}
+<strong>{{ r.vendor }} · {{ r.product }}</strong>
+<h3>{{ r.name }}</h3>
+{% endif %}
+<p>{{ r.description }}</p>
+<div class="facts">
+<span>CVSS <b>{{ r.score if r.score!=none else 'Unavailable' }}</b></span>
+<span>EPSS <b>{{ probability(r) }}</b></span>
+{% if kind=='week' %}<span>Published {{ r.published[:10] }}</span>
+{% else %}<span>Added to KEV {{ r.added }}</span><span>Ransomware use <b>{{ r.ransomware }}</b></span>{% endif %}
+</div>
+{% if kind=='today' %}
+<p><b>Vector</b> <code>{{ r.vector or 'Unavailable' }}</code></p>
+<h3>CISA required action · Due {{ r.due }}</h3>
+<p>{{ r.action }}</p>
+<a href="https://nvd.nist.gov/vuln/detail/{{ r.id }}">NVD record</a>
+{% if r.advisory %} · <a href="{{ r.advisory }}">Vendor advisory</a>{% elif r.reference %} · <a href="{{ r.reference }}">CISA reference</a>{% endif %}
+<div class="discussion"><h3>{{ icon('bulb') }} Class discussion</h3>
+<ol><li>What would an attacker need to exploit this?</li><li>Who in our school might use this product?</li><li>What does the CVSS vector tell you?</li><li>What should an administrator do today?</li></ol></div>
+{% endif %}
+</article>
+{% else %}
+<p class="empty">{{ 'No matching CVEs.' if updated else 'Waiting for the first update. This page will refresh automatically.' }}</p>
+{% endfor %}
+{% endif %}
+</div>
+<footer>
+{% if kind=='status' %}<span>{{ rows|length }} services</span><span>{{ 'Checked ' ~ rows[0].ts|local if rows and rows[0].ts else 'Checking services…' }}</span>
+{% else %}
+<span>{{ 'NVD · High and critical · Last 7 days' if kind=='week' else 'CISA KEV' }}{% if kind!='today' %} · {{ rows|length }} results{% endif %}</span>
+{% if updated %}<span>{{ 'Last updated' if now-updated>7200 else 'Updated' }} {{ updated|local }}</span>{% endif %}
+{% if kind!='week' %}<a href="/feed/{{ kind }}.xml">RSS feed</a>{% endif %}
+{% endif %}
+</footer>
+</section>
+{% if kind!='status' %}
+<aside><header>{{ icon('book') }}<h2>How to read a CVE</h2></header>
+<div class="paper guide">
+<p><b>CVE ID</b> is the tracking number for one security flaw. The year tells you when the ID was reserved or assigned.</p>
+<p><b>CVSS</b> rates severity from 0 to 10. A higher base score means more severe consequences or easier exploitation.</p>
+<p>The <b>CVSS v3 vector</b> shows how the score was calculated.</p>
+<dl>
+<dt>AV</dt><dd>Attack vector. Can someone reach it over a network or do they need physical access?</dd>
+<dt>AC</dt><dd>Attack complexity. Do special conditions have to line up?</dd>
+<dt>PR</dt><dd>Privileges required. What access does the attacker need first?</dd>
+<dt>UI</dt><dd>User interaction. Must someone open a file or click a link?</dd>
+<dt>S</dt><dd>Scope. Can the damage cross a security boundary?</dd>
+<dt>C</dt><dd>Confidentiality. Can private data leak?</dd>
+<dt>I</dt><dd>Integrity. Can someone change data?</dd>
+<dt>A</dt><dd>Availability. Can a service stop working?</dd>
+</dl>
+<p><b>EPSS</b> estimates the chance attackers will exploit this flaw in the next 30 days.</p>
+<p><b>KEV</b> is CISA’s list of flaws attackers have already used. The due date applies to covered federal agencies.</p>
+</div></aside>
+{% endif %}
+</main>
+</body></html>
