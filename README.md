@@ -79,12 +79,12 @@ For a direct run, use `sqlite3 watch.sqlite ".backup ../watch-backup.sqlite"`. K
 ## Feeds and JSON
 
 - Subscribe to `/feed/today.xml` or `/feed/kev.xml` in an RSS reader.
-- `/api/status` returns service names, URLs, states, HTTP codes, response times in milliseconds, Unix timestamps and uptime percentages.
+- `/api/status` returns service names, states, HTTP codes, response times in milliseconds, Unix timestamps and uptime percentages.
 - `/api/cves?view=today`, `?view=kev` and `?view=week` return arrays of CVE records. EPSS is a probability from 0 to 1 or null if unavailable.
 
 ## Security notes
 
-There is no sign-in. Both JSON endpoints allow cross-origin reads from any origin. Anyone who can reach the status API can read internal service URLs. Restrict access at the firewall or reverse proxy and keep credentials out of URLs. Only trusted staff should edit the service list.
+There is no sign-in. Both JSON endpoints allow cross-origin reads from any origin. The status API omits probe URLs and Host headers. Restrict access at the firewall or reverse proxy and keep credentials out of URLs. Only trusted staff should edit the service list.
 
 Keep `.env`, `services.local.json` and backups private. Allow outbound HTTPS to `www.cisa.gov`, `services.nvd.nist.gov` and `api.first.org` for news updates.
 

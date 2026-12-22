@@ -1,3 +1,8 @@
 [
-  {"name": "CIT Watch", "url": "http://127.0.0.1:8000/api/status", "icon": "shield"}
+  {
+    "_comment": "Copy this file to services.local.json and set SERVICES_FILE=./services.local.json. Append an object with a unique name and a url, then restart Watch.",
+    "name": "CIT Watch",
+    "url": "http://127.0.0.1:8000/api/status",
+    "icon": "shield"
+  }
 ]

@@ -105,7 +105,6 @@ def status(now):
             rows.append(
                 dict(
                     name=name,
-                    url=service["url"],
                     icon=service.get("icon", "network"),
                     **dict(latest or {"state": "Pending"}),
                     **dict(stats),

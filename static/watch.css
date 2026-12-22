@@ -48,6 +48,10 @@ td img { width:2em; height:2em; margin-right:.55em }
 .Down,.Slow { padding:2px 6px; font-weight:bold }
 .Down { color:white; background:#900 }
 .Slow { background:#ffe385 }
+@media(min-width:1001px) and (min-height:480px) {
+  main:not(.status) section { display:flex; flex-direction:column; max-height:calc(100vh - 40px) }
+  main:not(.status) section .paper { overflow:auto }
+}
 @media(max-width:1000px) {
   main { grid-template-columns:100% }
 }

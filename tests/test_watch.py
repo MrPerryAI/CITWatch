@@ -69,6 +69,18 @@ class Watch(unittest.TestCase):
             feed.findtext("channel/link"), "http://localhost:8000/?view=today"
         )
 
+    def test_service_example(self):
+        rows = json.loads(Path("services.json").read_text())
+        self.assertEqual(len(rows), 1)
+        self.assertIn("services.local.json", rows[0]["_comment"])
+
+    def test_status_privacy(self):
+        row, = self.client.get("/api/status").get_json()
+        self.assertEqual(row["name"], "Jukebox")
+        self.assertEqual(row["state"], "Pending")
+        self.assertNotIn("url", row)
+        self.assertNotIn("host", row)
+
     def test_probe(self):
         server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
         self.addCleanup(server.server_close)

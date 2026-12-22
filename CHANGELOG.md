@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Keep probe URLs out of the status API.
+- Keep the CVE footer visible at 1366×650 by scrolling long entries and lists.
+- Explain how to add a service in `services.json`.
+
 ## 1.0.0
 
 First public release of CIT Watch.
